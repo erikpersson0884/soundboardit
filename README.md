@@ -72,6 +72,27 @@ Express then serves the built client too. Register the production redirect URI o
 (e.g. `https://your.host/auth/callback`) and set `REDIRECT_URI` to match; put it behind HTTPS
 (session cookies are `secure` in production).
 
+### Docker
+
+The image contains both the client and server. Build and run it with:
+
+```bash
+docker build -t soundboard .
+docker volume create soundboard-data
+docker run -d --name soundboard -p 8000:8000 \
+  --env-file server/.env -e DATA_DIR=/data \
+  -v soundboard-data:/data soundboard
+```
+
+Set `REDIRECT_URI` in `server/.env` to the public HTTPS callback URL and place the
+container behind an HTTPS reverse proxy. The `/data` volume persists the SQLite database
+and uploaded audio; back it up before replacing or removing the volume. The container runs
+as the `node` user, so bind-mounted data directories must be writable by that user.
+
+Pushes to `main` and manual workflow runs publish `ghcr.io/erikpersson0884/soundboardit`
+with `latest` and commit-SHA tags. The image supports `linux/amd64` and `linux/arm64`;
+native runners and per-architecture GitHub Actions layer caches speed up subsequent builds.
+
 ## Notes and next steps
 
 - Trimming happens in the browser: the clip is cut and re-encoded as 16-bit WAV before upload,
