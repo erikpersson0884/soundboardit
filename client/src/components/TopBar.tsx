@@ -5,6 +5,7 @@ import { PlusIcon, StopIcon, VolumeIcon } from './icons';
 interface Props {
   user: User | null;
   authReady: boolean;
+  isPlaying: boolean;
   volume: number;
   onVolume: (v: number) => void;
   onStopAll: () => void;
@@ -13,7 +14,7 @@ interface Props {
   onAdd: () => void;
 }
 
-export function TopBar({ user, authReady, volume, onVolume, onStopAll, onSignIn, onSignOut, onAdd }: Props) {
+export function TopBar({ user, authReady, isPlaying, volume, onVolume, onStopAll, onSignIn, onSignOut, onAdd }: Props) {
   return (
     <header className="top">
       <div className="brand">
@@ -21,10 +22,12 @@ export function TopBar({ user, authReady, volume, onVolume, onStopAll, onSignIn,
         <img src={logoMark} alt="" />
       </div>
 
-      <button className="btn stop" onClick={onStopAll}>
-        <StopIcon />
-        Stop All
-      </button>
+      {isPlaying && (
+        <button className="btn stop" onClick={onStopAll}>
+          <StopIcon />
+          Stop All
+        </button>
+      )}
 
       <label className="vol">
         <VolumeIcon />

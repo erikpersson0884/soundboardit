@@ -59,6 +59,7 @@ export function App() {
         <TopBar
           user={user}
           authReady={ready}
+          isPlaying={playing.size > 0}
           volume={volume}
           onVolume={setVolume}
           onStopAll={() => engine.stopAll()}
