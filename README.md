@@ -80,7 +80,7 @@ The image contains both the client and server. Build and run it with:
 docker build -t soundboard .
 docker volume create soundboard-data
 docker run -d --name soundboard -p 8000:8000 \
-  --env-file server/.env -e DATA_DIR=/data \
+  --env-file server/.env -e NODE_ENV=production -e PORT=8000 -e DATA_DIR=/data \
   -v soundboard-data:/data soundboard
 ```
 
@@ -89,7 +89,7 @@ container behind an HTTPS reverse proxy. The `/data` volume persists the SQLite 
 and uploaded audio; back it up before replacing or removing the volume. The container runs
 as the `node` user, so bind-mounted data directories must be writable by that user.
 
-Pushes to `main` and manual workflow runs publish `ghcr.io/erikpersson0884/soundboardit`
+Pushes to `main` and manual workflow runs on `main` publish `ghcr.io/erikpersson0884/soundboardit`
 with `latest` and commit-SHA tags. The image supports `linux/amd64` and `linux/arm64`;
 native runners and per-architecture GitHub Actions layer caches speed up subsequent builds.
 
