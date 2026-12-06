@@ -11,7 +11,7 @@ import { useSounds } from './hooks/useSounds';
 import { HOTKEYS, type Sound } from './types';
 
 export function App() {
-  const { user, ready, login, logout } = useAuth();
+  const { user, ready, isAdmin, authorityError, login, logout } = useAuth();
   const { sounds, loading, error, reload } = useSounds();
   const { favorites, toggle } = useFavorites();
   const playing = useSyncExternalStore(engine.subscribe, engine.getSnapshot);
@@ -75,6 +75,7 @@ export function App() {
           </p>
         )}
         {error && <p className="notice" role="alert">{error}</p>}
+        {authorityError && <p className="notice" role="alert">{authorityError}</p>}
 
         <div className="meta">
           {visible.length} {visible.length === 1 ? 'sound' : 'sounds'} · {overlap ? 'Polyphonic' : 'Monophonic'} · press a pad’s key to trigger it
@@ -100,7 +101,7 @@ export function App() {
                 hotkey={HOTKEYS[i]}
                 favorite={favorites.has(s.id)}
                 token={playing.get(s.id)}
-                isOwner={user?.id === s.ownerId}
+                canEdit={!!user && (user.id === s.ownerId || isAdmin)}
                 onPlay={() => void play(s)}
                 onFavorite={() => toggle(s.id)}
                 onEdit={() => setEditing(s)}

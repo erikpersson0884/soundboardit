@@ -18,13 +18,15 @@ http://localhost:5173/auth/callback
 ```
 
 (5173 is the Vite dev server, which proxies `/auth`, `/api` and `/uploads` to Express on 8000, so the
-session cookie stays on one origin.) Copy the client id and secret.
+session cookie stays on one origin.) Copy the client ID, secret and CLIENT API key ID and token.
+The API key must be generated when the Gamma client is created. Create a client authority named
+`admin` in Gamma and assign the users or super groups who should manage all sounds.
 
 ## 2. Configure and run
 
 ```bash
 npm install
-cp server/.env.example server/.env   # fill in CLIENT_ID, CLIENT_SECRET, SESSION_SECRET
+cp server/.env.example server/.env   # fill in credentials and SESSION_SECRET
 npm run dev                          # http://localhost:5173
 ```
 
@@ -37,16 +39,20 @@ Node 20.11+ is required.
 userinfo endpoint, and stores the user's ID, name and available profile picture URL in the session.
 Existing users need to sign out and back in to load their profile picture.
 The browser never sees the client secret or tokens. Denied logins land on `/?login=denied`.
+The server checks Gamma's `admin` client authority for cross-owner edits and deletes. Set
+`GAMMA_ADMIN_AUTHORITY` if your authority has a different name. Owners can always manage their
+own sounds; if Gamma is unavailable, admin actions fail closed.
 
 ## API
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
 | GET | `/api/me` | - | `{ user \| null }` |
+| GET | `/api/me/admin` | yes | current Gamma admin status |
 | GET | `/api/sounds` | - | all pads |
 | POST | `/api/sounds` | yes | multipart: `file`, `title` (<=28), `category`, `color`, `duration` |
-| PATCH | `/api/sounds/:id` | owner | title / category / color |
-| DELETE | `/api/sounds/:id` | owner | also removes the file |
+| PATCH | `/api/sounds/:id` | owner or admin | title / category / color |
+| DELETE | `/api/sounds/:id` | owner or admin | also removes the file |
 | GET | `/api/events` | - | SSE; clients refetch when it fires |
 
 ## Production

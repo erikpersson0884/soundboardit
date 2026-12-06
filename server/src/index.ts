@@ -2,7 +2,7 @@ import express from 'express';
 import session from 'express-session';
 import fs from 'node:fs';
 import path from 'node:path';
-import { authRouter } from './auth.js';
+import { authRouter, getAdminStatus, requireAuth } from './auth.js';
 import { config } from './config.js';
 import { eventsRouter } from './events.js';
 import { errorHandler, soundsRouter } from './sounds.js';
@@ -24,6 +24,7 @@ app.use(
 
 app.use('/auth', authRouter);
 app.get('/api/me', (req, res) => res.json({ user: req.session.user ?? null }));
+app.get('/api/me/admin', requireAuth, getAdminStatus);
 app.use('/api/sounds', soundsRouter);
 app.use('/api/events', eventsRouter);
 app.use(

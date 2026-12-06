@@ -29,6 +29,30 @@ function getGammaConfig(): Promise<oidc.Configuration> {
 
 export const authRouter = Router();
 
+export async function isAdmin(userId: string): Promise<boolean> {
+  const url = new URL(`/api/client/v1/authorities/for/${encodeURIComponent(userId)}`, config.gammaUrl);
+  const response = await fetch(url, {
+    headers: { Authorization: `pre-shared ${config.gammaApiKeyId}:${config.gammaApiToken}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error(`Gamma authorities request failed (${response.status})`);
+  const authorities: unknown = await response.json();
+  if (!Array.isArray(authorities) || !authorities.every((authority) => typeof authority === 'string')) {
+    throw new Error('Gamma returned an invalid authorities response');
+  }
+  return authorities.includes(config.gammaAdminAuthority);
+}
+
+export async function getAdminStatus(req: Request, res: Response): Promise<void> {
+  try {
+    res.json({ isAdmin: await isAdmin(req.session.user!.id) });
+  } catch (err) {
+    console.error('Could not check Gamma authorities:', err);
+    res.status(503).json({ error: 'Could not check admin permissions. Please try again later.' });
+  }
+}
+
 // 1. Browser hits /auth/login -> redirect to Gamma's authorization page.
 authRouter.get('/login', async (req, res, next) => {
   try {

@@ -10,6 +10,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const getMe = () => request<{ user: User | null }>('/api/me').then((r) => r.user);
+export const getAdminStatus = () => request<{ isAdmin: boolean }>('/api/me/admin').then((r) => r.isAdmin);
 export const getSounds = () => request<{ sounds: Sound[] }>('/api/sounds').then((r) => r.sounds);
 export const createSound = (form: FormData) => request<{ sound: Sound }>('/api/sounds', { method: 'POST', body: form });
 export const updateSound = (id: string, meta: SoundMeta) =>

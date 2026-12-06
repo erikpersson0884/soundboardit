@@ -1,10 +1,10 @@
-import { Router, type NextFunction, type Request, type Response } from 'express';
+import { Router, json, type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { requireAuth } from './auth.js';
+import { isAdmin, requireAuth } from './auth.js';
 import { config } from './config.js';
 import { deleteSound, getRow, insertSound, listSounds, updateSound } from './db.js';
 import { broadcastChange } from './events.js';
@@ -39,6 +39,7 @@ const upload = multer({
 const removeFile = (file: string) => fs.promises.rm(path.join(config.uploadDir, file), { force: true });
 
 export const soundsRouter = Router();
+soundsRouter.use(json());
 
 soundsRouter.get('/', (_req, res) => {
   res.json({ sounds: listSounds() });
@@ -68,10 +69,22 @@ soundsRouter.post('/', requireAuth, upload.single('file'), (req: Request, res: R
   res.status(201).json({ sound });
 });
 
-soundsRouter.patch('/:id', requireAuth, (req, res) => {
+async function canManageSound(ownerId: string, userId: string): Promise<boolean> {
+  return ownerId === userId || (await isAdmin(userId));
+}
+
+soundsRouter.patch('/:id', requireAuth, async (req, res) => {
   const row = getRow(req.params.id);
   if (!row) return void res.status(404).json({ error: 'Sound not found.' });
-  if (row.owner_id !== req.session.user!.id) return void res.status(403).json({ error: 'You can only edit your own sounds.' });
+  try {
+    if (!(await canManageSound(row.owner_id, req.session.user!.id))) {
+      return void res.status(403).json({ error: 'Only the owner or an admin can edit this sound.' });
+    }
+  } catch (err) {
+    console.error('Could not check Gamma authorities:', err);
+    return void res.status(503).json({ error: 'Could not check admin permissions. Please try again later.' });
+  }
+  if (!getRow(row.id)) return void res.status(404).json({ error: 'Sound not found.' });
 
   const parsed = metaSchema.safeParse(req.body);
   if (!parsed.success) return void res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid sound details.' });
@@ -84,7 +97,15 @@ soundsRouter.patch('/:id', requireAuth, (req, res) => {
 soundsRouter.delete('/:id', requireAuth, async (req, res) => {
   const row = getRow(req.params.id);
   if (!row) return void res.status(404).json({ error: 'Sound not found.' });
-  if (row.owner_id !== req.session.user!.id) return void res.status(403).json({ error: 'You can only delete your own sounds.' });
+  try {
+    if (!(await canManageSound(row.owner_id, req.session.user!.id))) {
+      return void res.status(403).json({ error: 'Only the owner or an admin can delete this sound.' });
+    }
+  } catch (err) {
+    console.error('Could not check Gamma authorities:', err);
+    return void res.status(503).json({ error: 'Could not check admin permissions. Please try again later.' });
+  }
+  if (!getRow(row.id)) return void res.status(404).json({ error: 'Sound not found.' });
 
   deleteSound(row.id);
   await removeFile(row.file);
