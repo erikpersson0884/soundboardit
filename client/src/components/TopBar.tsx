@@ -44,8 +44,9 @@ export function TopBar({ user, authReady, isPlaying, volume, onVolume, onStopAll
   return (
     <header className="top">
       <div className="brand">
-        Soundboard
+        <span className="brand-desktop">Soundboard</span>
         <img src={logoMark} alt="" />
+        <span className="brand-mobile">soundboard<span>IT</span></span>
       </div>
 
       {isPlaying && (
@@ -120,7 +121,7 @@ export function TopBar({ user, authReady, isPlaying, volume, onVolume, onStopAll
           </>
         ) : (
           <button className="btn light" onClick={onSignIn}>
-            Sign in with Gamma
+            Sign in<span className="sign-in-provider"> with Gamma</span>
           </button>
         ))}
     </header>

@@ -27,6 +27,7 @@ svg.filled { fill: currentColor; stroke: none; }
 .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; margin-right: auto; }
 .brand img { width: 42px; height: 30px; }
+.brand-mobile, .mobile-dock { display: none; }
 .btn { min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 700; font-size: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
 .btn.stop { background: var(--coral); border-color: var(--coral); color: var(--bg); }
 .btn.add { background: var(--blue); border-color: var(--blue); color: var(--bg); }
@@ -62,7 +63,9 @@ svg.filled { fill: currentColor; stroke: none; }
 .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; padding-bottom: 48px; }
 .pad { --c: var(--coral); position: relative; aspect-ratio: 1 / 1; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; }
 .pad::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--c); }
-.pad:hover { transform: translateY(-2px); border-color: #52525b; box-shadow: 0 8px 24px -8px var(--c); }
+@media (hover: hover) {
+  .pad:hover { transform: translateY(-2px); border-color: #52525b; box-shadow: 0 8px 24px -8px var(--c); }
+}
 .pad.play { transform: scale(0.97); border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 26px -4px var(--c); }
 .pad.play::after { opacity: 0.3; }
 .prog { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--c); z-index: 2; animation: sweep linear forwards; pointer-events: none; }
@@ -125,10 +128,30 @@ svg.filled { fill: currentColor; stroke: none; }
 
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 640px) {
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .wrap { padding: 0 16px; }
-  .ov { margin-left: 0; }
-  .vol input { width: 100px; }
+  .top { flex-wrap: nowrap; }
+  .brand { min-width: 0; gap: 8px; }
+  .brand-desktop, .sign-in-provider, .btn.stop, .vol, .btn.add, .ov, .hotkey-hint { display: none; }
+  .brand-mobile { display: inline; white-space: nowrap; }
+  .brand-mobile span { color: #09cdda; }
+  .btn.light { flex: none; padding: 0 12px; }
+  .bar { gap: 12px; }
+  .search { flex: 0 0 100%; max-width: none; }
+  .pills { flex: 0 0 calc(100% + 32px); flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill { flex: none; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+  .pad { border-radius: 16px; }
+  .key { visibility: hidden; }
+  .edit { left: 0; right: auto; }
+  .mobile-dock { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--surface); }
+  .dock-action { flex: none; width: 90px; min-height: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; color: var(--bg); font-size: 14px; font-weight: 700; }
+  .dock-stop { background: var(--coral); }
+  .dock-add { background: var(--blue); }
+  .dock-volume { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .dock-volume input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--text); }
+  .dock-overlap { flex: none; width: 60px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--muted); font-size: 11px; }
+  .dock-overlap.on { border-color: var(--mint); color: var(--mint); }
   .card { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {

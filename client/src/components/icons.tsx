@@ -54,3 +54,9 @@ export const VolumeIcon = () => (
     <path d="M16.5 8.5a5 5 0 010 7" />
   </Svg>
 );
+export const OverlapIcon = () => (
+  <Svg>
+    <rect x="3" y="3" width="12" height="12" rx="2" />
+    <rect x="9" y="9" width="12" height="12" rx="2" />
+  </Svg>
+);

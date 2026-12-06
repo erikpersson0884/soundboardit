@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { engine } from './audio/engine';
 import { EditModal } from './components/EditModal';
 import { FilterBar, type Filter } from './components/FilterBar';
+import { MobileDock } from './components/MobileDock';
 import { Pad } from './components/Pad';
 import { TopBar } from './components/TopBar';
 import { UploadModal } from './components/UploadModal';
@@ -78,7 +79,8 @@ export function App() {
         {authorityError && <p className="notice" role="alert">{authorityError}</p>}
 
         <div className="meta">
-          {visible.length} {visible.length === 1 ? 'sound' : 'sounds'} · {overlap ? 'Polyphonic' : 'Monophonic'} · press a pad’s key to trigger it
+          {visible.length} {visible.length === 1 ? 'sound' : 'sounds'} · {overlap ? 'Polyphonic' : 'Monophonic'}
+          <span className="hotkey-hint"> · press a pad’s key to trigger it</span>
         </div>
 
         {!loading && visible.length === 0 ? (
@@ -111,6 +113,16 @@ export function App() {
         )}
       </div>
 
+      <MobileDock
+        volume={volume}
+        onVolume={setVolume}
+        overlap={overlap}
+        onOverlap={setOverlap}
+        isPlaying={playing.size > 0}
+        canAdd={!!user}
+        onAdd={() => setUploading(true)}
+        onStopAll={() => engine.stopAll()}
+      />
       {uploading && <UploadModal onClose={() => setUploading(false)} onDone={() => void reload()} />}
       {editing && <EditModal sound={editing} onClose={() => setEditing(null)} onDone={() => void reload()} />}
     </div>
