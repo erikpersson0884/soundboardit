@@ -1,0 +1,116 @@
+import { Router, type NextFunction, type Request, type Response } from 'express';
+import * as oidc from 'openid-client';
+import { config } from './config.js';
+
+export interface SessionUser {
+  id: string;
+  name: string;
+}
+
+declare module 'express-session' {
+  interface SessionData {
+    user?: SessionUser;
+    oauth?: { state: string; verifier?: string };
+  }
+}
+
+// OpenID discovery against Gamma (https://auth.chalmers.it/.well-known/openid-configuration).
+let configPromise: Promise<oidc.Configuration> | undefined;
+function getGammaConfig(): Promise<oidc.Configuration> {
+  configPromise ??= oidc
+    .discovery(new URL(config.gammaUrl), config.clientId, config.clientSecret)
+    .catch((err) => {
+      configPromise = undefined; // retry on next request
+      throw err;
+    });
+  return configPromise;
+}
+
+export const authRouter = Router();
+
+// 1. Browser hits /auth/login -> redirect to Gamma's authorization page.
+authRouter.get('/login', async (req, res, next) => {
+  try {
+    const gamma = await getGammaConfig();
+    const state = oidc.randomState();
+    const params: Record<string, string> = {
+      redirect_uri: config.redirectUri,
+      scope: 'openid profile',
+      state,
+    };
+
+    let verifier: string | undefined;
+    if (gamma.serverMetadata().supportsPKCE()) {
+      verifier = oidc.randomPKCECodeVerifier();
+      params.code_challenge = await oidc.calculatePKCECodeChallenge(verifier);
+      params.code_challenge_method = 'S256';
+    }
+
+    req.session.oauth = { state, verifier };
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.redirect(oidc.buildAuthorizationUrl(gamma, params).href);
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 2. Gamma redirects back with ?code=... (or ?error=access_denied).
+authRouter.get('/callback', async (req, res, next) => {
+  try {
+    if (typeof req.query.error === 'string') {
+      return res.redirect('/?login=denied');
+    }
+    const pending = req.session.oauth;
+    if (!pending) return res.redirect('/?login=expired');
+
+    const gamma = await getGammaConfig();
+
+    // Rebuild the callback URL from the registered redirect URI so it is
+    // correct even behind a proxy.
+    const currentUrl = new URL(config.redirectUri);
+    currentUrl.search = new URL(req.originalUrl, 'http://localhost').search;
+
+    // 3. Exchange the authorization code for an access token.
+    const tokens = await oidc.authorizationCodeGrant(gamma, currentUrl, {
+      expectedState: pending.state,
+      pkceCodeVerifier: pending.verifier,
+    });
+
+    // 4. Fetch the user's profile from Gamma's userinfo endpoint.
+    const sub = tokens.claims()?.sub ?? oidc.skipSubjectCheck;
+    const info = await oidc.fetchUserInfo(gamma, tokens.access_token, sub);
+
+    const user: SessionUser = {
+      id: info.sub,
+      name: String(info.nickname ?? info.name ?? info.sub),
+    };
+
+    // New session id after login (prevents session fixation).
+    req.session.regenerate((err) => {
+      if (err) return next(err);
+      req.session.user = user;
+      req.session.save((saveErr) => (saveErr ? next(saveErr) : res.redirect('/')));
+    });
+  } catch (err) {
+    console.error('Gamma login failed:', err);
+    res.redirect('/?login=failed');
+  }
+});
+
+authRouter.post('/logout', (req, res, next) => {
+  req.session.destroy((err) => {
+    if (err) return next(err);
+    res.clearCookie('sb.sid');
+    res.status(204).end();
+  });
+});
+
+export function requireAuth(req: Request, res: Response, next: NextFunction): void {
+  if (!req.session.user) {
+    res.status(401).json({ error: 'Sign in to do that.' });
+    return;
+  }
+  next();
+}
