@@ -1,3 +1,4 @@
+import logoMark from '../assets/logo-mark.svg';
 import type { User } from '../types';
 import { PlusIcon, StopIcon, VolumeIcon } from './icons';
 
@@ -16,13 +17,8 @@ export function TopBar({ user, authReady, volume, onVolume, onStopAll, onSignIn,
   return (
     <header className="top">
       <div className="brand">
-        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-          <rect x="2" y="2" width="12" height="12" rx="3" fill="#FF5A5F" />
-          <rect x="16" y="2" width="12" height="12" rx="3" fill="#3B82F6" />
-          <rect x="2" y="16" width="12" height="12" rx="3" fill="#10B981" />
-          <rect x="16" y="16" width="12" height="12" rx="3" fill="#F59E0B" />
-        </svg>
-        SoundBoard
+        Soundboard
+        <img src={logoMark} alt="" />
       </div>
 
       <button className="btn stop" onClick={onStopAll}>

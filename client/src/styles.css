@@ -26,7 +26,7 @@ svg.filled { fill: currentColor; stroke: none; }
 /* top bar */
 .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; margin-right: auto; }
-.brand svg { width: 30px; height: 30px; }
+.brand img { width: 42px; height: 30px; }
 .btn { min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 700; font-size: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
 .btn.stop { background: var(--coral); border-color: var(--coral); color: var(--bg); }
 .btn.add { background: var(--blue); border-color: var(--blue); color: var(--bg); }
