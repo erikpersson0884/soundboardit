@@ -140,3 +140,16 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   }
   next();
 }
+
+export async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!(await isAdmin(req.session.user!.id))) {
+      res.status(403).json({ error: 'Only admins can manage categories.' });
+      return;
+    }
+    next();
+  } catch (err) {
+    console.error('Could not check Gamma authorities:', err);
+    res.status(503).json({ error: 'Could not check admin permissions. Please try again later.' });
+  }
+}

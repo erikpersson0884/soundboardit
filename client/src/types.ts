@@ -1,6 +1,3 @@
-export const CATEGORIES = ['Memes', 'SFX', 'Music', 'Custom'] as const;
-export type Category = (typeof CATEGORIES)[number];
-
 export const COLORS = [
   { name: 'Coral Red', value: '#FF5A5F' },
   { name: 'Electric Blue', value: '#3B82F6' },
@@ -12,7 +9,7 @@ export const COLORS = [
 export interface Sound {
   id: string;
   title: string;
-  category: Category;
+  category: string;
   color: string;
   duration: number;
   audioUrl: string;
@@ -29,7 +26,7 @@ export interface User {
 
 export interface SoundMeta {
   title: string;
-  category: Category;
+  category: string;
   color: string;
 }
 

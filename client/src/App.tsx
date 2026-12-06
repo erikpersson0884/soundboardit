@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { engine } from './audio/engine';
+import { CategoriesModal } from './components/CategoriesModal';
 import { EditModal } from './components/EditModal';
-import { FilterBar, type Filter } from './components/FilterBar';
+import { FilterBar } from './components/FilterBar';
 import { MobileDock } from './components/MobileDock';
 import { Pad } from './components/Pad';
 import { TopBar } from './components/TopBar';
@@ -13,19 +14,20 @@ import { HOTKEYS, type Sound } from './types';
 
 export function App() {
   const { user, ready, isAdmin, authorityError, login, logout } = useAuth();
-  const { sounds, loading, error, reload } = useSounds();
+  const { sounds, categories, categoriesLoaded, loading, error, categoriesError, reload } = useSounds();
   const { favorites, toggle } = useFavorites();
   const playing = useSyncExternalStore(engine.subscribe, engine.getSnapshot);
 
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('All');
+  const [filter, setFilter] = useState('All');
   const [overlap, setOverlap] = useState(true);
   const [volume, setVolume] = useState(70);
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState<Sound | null>(null);
+  const [managingCategories, setManagingCategories] = useState(false);
 
   const loginResult = useMemo(() => new URLSearchParams(window.location.search).get('login'), []);
-  const modalOpen = uploading || editing !== null;
+  const modalOpen = uploading || editing !== null || managingCategories;
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -38,6 +40,9 @@ export function App() {
 
   useEffect(() => engine.setVolume(volume / 100), [volume]);
   useEffect(() => engine.preload(sounds), [sounds]);
+  useEffect(() => {
+    if (categoriesLoaded && filter !== 'All' && filter !== 'Favorites' && !categories.includes(filter)) setFilter('All');
+  }, [categories, categoriesLoaded, filter]);
 
   const play = (s: Sound) => engine.play(s, overlap).catch((e) => console.error(e));
 
@@ -60,6 +65,7 @@ export function App() {
         <TopBar
           user={user}
           authReady={ready}
+          isAdmin={isAdmin}
           isPlaying={playing.size > 0}
           volume={volume}
           onVolume={setVolume}
@@ -67,8 +73,9 @@ export function App() {
           onSignIn={login}
           onSignOut={() => void logout()}
           onAdd={() => setUploading(true)}
+          onManageCategories={() => setManagingCategories(true)}
         />
-        <FilterBar query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} overlap={overlap} onOverlap={setOverlap} />
+        <FilterBar query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} categories={categories} overlap={overlap} onOverlap={setOverlap} />
 
         {loginResult && !user && ready && (
           <p className="notice" role="status">
@@ -76,12 +83,13 @@ export function App() {
           </p>
         )}
         {error && <p className="notice" role="alert">{error}</p>}
+        {categoriesError && <p className="notice" role="alert">{categoriesError}</p>}
         {authorityError && <p className="notice" role="alert">{authorityError}</p>}
 
-        <div className="meta">
+        {/* <div className="meta">
           {visible.length} {visible.length === 1 ? 'sound' : 'sounds'} · {overlap ? 'Polyphonic' : 'Monophonic'}
           <span className="hotkey-hint"> · press a pad’s key to trigger it</span>
-        </div>
+        </div> */}
 
         {!loading && visible.length === 0 ? (
           <div className="empty">
@@ -123,8 +131,9 @@ export function App() {
         onAdd={() => setUploading(true)}
         onStopAll={() => engine.stopAll()}
       />
-      {uploading && <UploadModal onClose={() => setUploading(false)} onDone={() => void reload()} />}
-      {editing && <EditModal sound={editing} onClose={() => setEditing(null)} onDone={() => void reload()} />}
+      {uploading && <UploadModal categories={categories} onClose={() => setUploading(false)} onDone={() => void reload()} />}
+      {editing && <EditModal sound={editing} categories={categories} onClose={() => setEditing(null)} onDone={() => void reload()} />}
+      {managingCategories && isAdmin && <CategoriesModal categories={categories} onClose={() => setManagingCategories(false)} onDone={reload} />}
     </div>
   );
 }

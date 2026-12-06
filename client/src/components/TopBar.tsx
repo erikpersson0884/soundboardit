@@ -6,6 +6,7 @@ import { PlusIcon, StopIcon, VolumeIcon } from './icons';
 interface Props {
   user: User | null;
   authReady: boolean;
+  isAdmin: boolean;
   isPlaying: boolean;
   volume: number;
   onVolume: (v: number) => void;
@@ -13,9 +14,10 @@ interface Props {
   onSignIn: () => void;
   onSignOut: () => void;
   onAdd: () => void;
+  onManageCategories: () => void;
 }
 
-export function TopBar({ user, authReady, isPlaying, volume, onVolume, onStopAll, onSignIn, onSignOut, onAdd }: Props) {
+export function TopBar({ user, authReady, isAdmin, isPlaying, volume, onVolume, onStopAll, onSignIn, onSignOut, onAdd, onManageCategories }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLButtonElement>(null);
@@ -107,6 +109,16 @@ export function TopBar({ user, authReady, isPlaying, volume, onVolume, onStopAll
               </button>
               {menuOpen && (
                 <div className="profile-menu" id={menuId}>
+                  {isAdmin && (
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onManageCategories();
+                      }}
+                    >
+                      Manage categories
+                    </button>
+                  )}
                   <button
                     onClick={() => {
                       setMenuOpen(false);

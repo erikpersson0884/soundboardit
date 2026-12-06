@@ -12,6 +12,19 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const getMe = () => request<{ user: User | null }>('/api/me').then((r) => r.user);
 export const getAdminStatus = () => request<{ isAdmin: boolean }>('/api/me/admin').then((r) => r.isAdmin);
 export const getSounds = () => request<{ sounds: Sound[] }>('/api/sounds').then((r) => r.sounds);
+export const getCategories = () => request<{ categories: string[] }>('/api/categories').then((r) => r.categories);
+export const createCategory = (name: string) =>
+  request<{ categories: string[] }>('/api/categories', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }),
+  });
+export const renameCategory = (name: string, newName: string) =>
+  request<{ categories: string[] }>(`/api/categories/${encodeURIComponent(name)}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newName }),
+  });
+export const deleteCategory = (name: string, replacement: string) =>
+  request<{ categories: string[] }>(`/api/categories/${encodeURIComponent(name)}`, {
+    method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ replacement }),
+  });
 export const createSound = (form: FormData) => request<{ sound: Sound }>('/api/sounds', { method: 'POST', body: form });
 export const updateSound = (id: string, meta: SoundMeta) =>
   request<{ sound: Sound }>(`/api/sounds/${id}`, {

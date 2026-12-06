@@ -10,12 +10,12 @@ import { PlayIcon, StopIcon, UploadIcon } from './icons';
 const MIN_CLIP = 0.05;
 const EXT = /\.(mp3|wav|ogg)$/i;
 
-export function UploadModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export function UploadModal({ categories, onClose, onDone }: { categories: string[]; onClose: () => void; onDone: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [buffer, setBuffer] = useState<AudioBuffer | null>(null);
   const [peaks, setPeaks] = useState<number[]>([]);
   const [[start, end], setRange] = useState<[number, number]>([0, 0]);
-  const [meta, setMeta] = useState<SoundMeta>({ title: '', category: 'SFX', color: COLORS[0].value });
+  const [meta, setMeta] = useState<SoundMeta>({ title: '', category: categories.includes('SFX') ? 'SFX' : categories[0] ?? '', color: COLORS[0].value });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [previewing, setPreviewing] = useState(false);
@@ -24,6 +24,9 @@ export function UploadModal({ onClose, onDone }: { onClose: () => void; onDone: 
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => stopPreview.current?.(), []);
+  useEffect(() => {
+    if (categories.length) setMeta((current) => current.category ? current : { ...current, category: categories[0] });
+  }, [categories]);
 
   const duration = buffer?.duration ?? 0;
 
@@ -149,7 +152,8 @@ export function UploadModal({ onClose, onDone }: { onClose: () => void; onDone: 
             </button>
           </div>
 
-          <MetaFields meta={meta} onChange={setMeta} />
+          <MetaFields meta={meta} onChange={setMeta} categories={categories} />
+          {!categories.includes(meta.category) && <p className="err" role="alert">Choose an available category.</p>}
         </>
       )}
 
@@ -163,7 +167,7 @@ export function UploadModal({ onClose, onDone }: { onClose: () => void; onDone: 
         <button className="cn" onClick={onClose}>
           Cancel
         </button>
-        <button className="up" disabled={!buffer || busy} onClick={() => void submit()}>
+        <button className="up" disabled={!buffer || busy || !categories.includes(meta.category)} onClick={() => void submit()}>
           <UploadIcon />
           {busy ? 'Uploading…' : 'Upload sound'}
         </button>

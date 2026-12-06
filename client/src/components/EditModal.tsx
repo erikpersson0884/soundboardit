@@ -4,7 +4,7 @@ import type { Sound, SoundMeta } from '../types';
 import { MetaFields } from './MetaFields';
 import { Modal } from './Modal';
 
-export function EditModal({ sound, onClose, onDone }: { sound: Sound; onClose: () => void; onDone: () => void }) {
+export function EditModal({ sound, categories, onClose, onDone }: { sound: Sound; categories: string[]; onClose: () => void; onDone: () => void }) {
   const [meta, setMeta] = useState<SoundMeta>({ title: sound.title, category: sound.category, color: sound.color });
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,8 @@ export function EditModal({ sound, onClose, onDone }: { sound: Sound; onClose: (
 
   return (
     <Modal title="Edit sound" onClose={onClose}>
-      <MetaFields meta={meta} onChange={setMeta} />
+      <MetaFields meta={meta} onChange={setMeta} categories={categories} />
+      {!categories.includes(meta.category) && <p className="err" role="alert">Choose an available category.</p>}
       {error && (
         <p className="err" role="alert">
           {error}
@@ -45,7 +46,7 @@ export function EditModal({ sound, onClose, onDone }: { sound: Sound; onClose: (
         <button className="cn" onClick={onClose}>
           Cancel
         </button>
-        <button className="up" disabled={busy || !meta.title.trim()} onClick={() => void run(() => api.updateSound(sound.id, { ...meta, title: meta.title.trim() }))}>
+        <button className="up" disabled={busy || !meta.title.trim() || !categories.includes(meta.category)} onClick={() => void run(() => api.updateSound(sound.id, { ...meta, title: meta.title.trim() }))}>
           Save changes
         </button>
       </div>

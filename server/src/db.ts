@@ -7,6 +7,7 @@ fs.mkdirSync(config.uploadDir, { recursive: true });
 
 const db = new Database(path.join(config.dataDir, 'soundboard.db'));
 db.pragma('journal_mode = WAL');
+const hasCategories = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'categories'").get();
 db.exec(`
   CREATE TABLE IF NOT EXISTS sounds (
     id         TEXT PRIMARY KEY,
@@ -20,6 +21,38 @@ db.exec(`
     created_at INTEGER NOT NULL
   )
 `);
+
+if (!hasCategories) {
+  db.transaction(() => {
+    db.exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE)');
+    const insert = db.prepare('INSERT OR IGNORE INTO categories (name) VALUES (?)');
+    for (const name of ['Memes', 'SFX', 'Music', 'Custom']) insert.run(name);
+    db.exec('INSERT OR IGNORE INTO categories (name) SELECT DISTINCT category FROM sounds');
+  })();
+}
+
+export const listCategories = (): string[] =>
+  (db.prepare('SELECT name FROM categories ORDER BY id').all() as { name: string }[]).map((row) => row.name);
+
+export const hasCategory = (name: string): boolean =>
+  !!db.prepare('SELECT 1 FROM categories WHERE name = ? COLLATE BINARY').get(name);
+
+export const findCategoryName = (name: string): string | undefined =>
+  (db.prepare('SELECT name FROM categories WHERE name = ? COLLATE NOCASE').get(name) as { name: string } | undefined)?.name;
+
+export function createCategory(name: string): void {
+  db.prepare('INSERT INTO categories (name) VALUES (?)').run(name);
+}
+
+export const renameCategory = db.transaction((name: string, newName: string) => {
+  db.prepare('UPDATE categories SET name = ? WHERE name = ? COLLATE BINARY').run(newName, name);
+  db.prepare('UPDATE sounds SET category = ? WHERE category = ? COLLATE BINARY').run(newName, name);
+});
+
+export const deleteCategory = db.transaction((name: string, replacement: string) => {
+  db.prepare('UPDATE sounds SET category = ? WHERE category = ? COLLATE BINARY').run(replacement, name);
+  db.prepare('DELETE FROM categories WHERE name = ? COLLATE BINARY').run(name);
+});
 
 interface Row {
   id: string;

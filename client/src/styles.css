@@ -41,6 +41,13 @@ svg.filled { fill: currentColor; stroke: none; }
 .profile-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 140px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
 .profile-menu button { width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; text-align: left; }
 .profile-menu button:hover, .profile-menu button:focus-visible { background: var(--border); }
+.category-create, .category-list, .category-row { display: flex; flex-direction: column; gap: 10px; }
+.category-create > label, .category-reassign label { color: var(--muted); font-size: 13px; font-weight: 600; }
+.category-edit, .category-reassign { display: flex; align-items: center; gap: 8px; }
+.category-edit .fld { min-width: 0; flex: 1; }
+.category-reassign { flex-wrap: wrap; }
+.category-reassign label { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 140px; }
+.category-note { margin: 0; color: var(--muted); font-size: 13px; }
 
 /* filter bar */
 .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 20px 0 12px; }
@@ -153,6 +160,8 @@ svg.filled { fill: currentColor; stroke: none; }
   .dock-overlap { flex: none; width: 60px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--muted); font-size: 11px; }
   .dock-overlap.on { border-color: var(--mint); color: var(--mint); }
   .card { padding: 20px; }
+  .category-edit { flex-wrap: wrap; }
+  .category-edit .fld { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pad, .eq i { transition: none; animation: none; }

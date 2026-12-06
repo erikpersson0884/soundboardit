@@ -6,17 +6,16 @@ import path from 'node:path';
 import { z } from 'zod';
 import { isAdmin, requireAuth } from './auth.js';
 import { config } from './config.js';
-import { deleteSound, getRow, insertSound, listSounds, updateSound } from './db.js';
+import { deleteSound, getRow, hasCategory, insertSound, listSounds, updateSound } from './db.js';
 import { broadcastChange } from './events.js';
 
-const CATEGORIES = ['Memes', 'SFX', 'Music', 'Custom'] as const;
 const COLORS = ['#FF5A5F', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6'] as const;
 const ALLOWED_EXT = new Set(['.mp3', '.wav', '.ogg']);
 const MAX_BYTES = 5 * 1024 * 1024;
 
 const metaSchema = z.object({
   title: z.string().trim().min(1, 'Give the sound a title').max(28, 'Title can be at most 28 characters'),
-  category: z.enum(CATEGORIES),
+  category: z.string().refine(hasCategory, 'Choose an existing category.'),
   color: z.enum(COLORS),
 });
 const createSchema = metaSchema.extend({

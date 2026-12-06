@@ -1,18 +1,16 @@
 import { SearchIcon, StarIcon } from './icons';
 
-export const FILTERS = ['All', 'Memes', 'SFX', 'Music', 'Favorites'] as const;
-export type Filter = (typeof FILTERS)[number];
-
 interface Props {
   query: string;
   onQuery: (q: string) => void;
-  filter: Filter;
-  onFilter: (f: Filter) => void;
+  filter: string;
+  onFilter: (f: string) => void;
+  categories: string[];
   overlap: boolean;
   onOverlap: (o: boolean) => void;
 }
 
-export function FilterBar({ query, onQuery, filter, onFilter, overlap, onOverlap }: Props) {
+export function FilterBar({ query, onQuery, filter, onFilter, categories, overlap, onOverlap }: Props) {
   return (
     <div className="bar">
       <div className="search">
@@ -26,7 +24,7 @@ export function FilterBar({ query, onQuery, filter, onFilter, overlap, onOverlap
         />
       </div>
       <div className="pills">
-        {FILTERS.map((f) => (
+        {['All', ...categories, 'Favorites'].map((f) => (
           <button key={f} className={`pill${f === filter ? ' on' : ''}`} aria-pressed={f === filter} onClick={() => onFilter(f)}>
             {f === 'Favorites' && <StarIcon />}
             {f}

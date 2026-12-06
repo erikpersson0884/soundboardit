@@ -41,7 +41,9 @@ Existing users need to sign out and back in to load their profile picture.
 The browser never sees the client secret or tokens. Denied logins land on `/?login=denied`.
 The server checks Gamma's `admin` client authority for cross-owner edits and deletes. Set
 `GAMMA_ADMIN_AUTHORITY` if your authority has a different name. Owners can always manage their
-own sounds; if Gamma is unavailable, admin actions fail closed.
+own sounds; if Gamma is unavailable, admin actions fail closed. Admins can create and rename
+categories from the profile menu. Deleting a category requires choosing a replacement for its
+sounds. Existing categories and sound assignments are preserved when the database is upgraded.
 
 ## API
 
@@ -49,6 +51,10 @@ own sounds; if Gamma is unavailable, admin actions fail closed.
 | --- | --- | --- | --- |
 | GET | `/api/me` | - | `{ user \| null }` |
 | GET | `/api/me/admin` | yes | current Gamma admin status |
+| GET | `/api/categories` | - | available sound categories |
+| POST | `/api/categories` | admin | create a category |
+| PATCH | `/api/categories/:name` | admin | rename a category and its sound assignments |
+| DELETE | `/api/categories/:name` | admin | delete a category and reassign sounds to `replacement` |
 | GET | `/api/sounds` | - | all pads |
 | POST | `/api/sounds` | yes | multipart: `file`, `title` (<=28), `category`, `color`, `duration` |
 | PATCH | `/api/sounds/:id` | owner or admin | title / category / color |
@@ -72,4 +78,4 @@ Express then serves the built client too. Register the production redirect URI o
   so a 15 s stereo clip is ~2.6 MB. The server enforces 5 MB, audio extensions and metadata limits.
 - The in-memory session store resets on restart; swap in a persistent store for production.
 - Favorites are in `localStorage`, as in the spec. Hotkeys follow display order (1-9, then Q-P).
-- Not included: rate limiting, tests, moderation of uploads.
+- Not included: rate limiting, moderation of uploads.

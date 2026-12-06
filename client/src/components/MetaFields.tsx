@@ -1,6 +1,6 @@
-import { CATEGORIES, COLORS, MAX_TITLE, type SoundMeta } from '../types';
+import { COLORS, MAX_TITLE, type SoundMeta } from '../types';
 
-export function MetaFields({ meta, onChange }: { meta: SoundMeta; onChange: (m: SoundMeta) => void }) {
+export function MetaFields({ meta, onChange, categories }: { meta: SoundMeta; onChange: (m: SoundMeta) => void; categories: string[] }) {
   return (
     <>
       <div>
@@ -25,7 +25,7 @@ export function MetaFields({ meta, onChange }: { meta: SoundMeta; onChange: (m: 
           <span>Category</span>
         </div>
         <div className="seg">
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <button
               key={c}
               type="button"
