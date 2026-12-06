@@ -186,24 +186,24 @@ are marked `secure`.
 
 ## Docker
 
-The image includes both the client and server:
+The Compose setup builds an image containing both the client and server and persists the
+database and uploaded audio in a named volume. Create the server environment file and fill
+in the required Gamma credentials and session secret:
 
 ```sh
-docker build -t soundboard .
-docker volume create soundboard-data
-docker run -d --name soundboard -p 127.0.0.1:8000:8000 \
-  --env-file server/.env -e NODE_ENV=production -e PORT=8000 -e DATA_DIR=/data \
-  -v soundboard-data:/data soundboard
+cp server/.env.example server/.env
+# Edit server/.env and set REDIRECT_URI to your public HTTPS callback URL.
+docker compose up --build -d
 ```
 
-Set `REDIRECT_URI` in `server/.env` to the public HTTPS callback URL and place the container
-behind an HTTPS reverse proxy. The port mapping above binds to host loopback for a same-host
-proxy; adjust it only if your proxy needs a different trusted interface.
+The app is available on `127.0.0.1:8000`, ready to be placed behind an HTTPS reverse proxy.
+The port is bound to host loopback; set `HOST_PORT` to change the host port. Update
+`REDIRECT_URI` in `server/.env` to match the callback URI registered with Gamma.
 
-The `/data` volume persists the SQLite database and uploads. Back it up before replacing or
-removing it. The container runs as the `node` user, so bind-mounted data directories must be
-writable by that user. The default in-memory session store resets on restart; use a persistent
-session store if deploying multiple instances.
+Use `docker compose logs -f` to view logs and `docker compose down` to stop the app. The
+`soundboard-data` volume persists the SQLite database and uploads; back it up before removing
+the volume. The default in-memory session store resets on restart; use a persistent session
+store if deploying multiple instances.
 
 ## Published images
 

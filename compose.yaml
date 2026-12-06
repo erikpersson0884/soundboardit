@@ -1,0 +1,18 @@
+services:
+  soundboard:
+    build: .
+    image: soundboardit
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DATA_DIR: /data
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    volumes:
+      - soundboard-data:/data
+
+volumes:
+  soundboard-data:
