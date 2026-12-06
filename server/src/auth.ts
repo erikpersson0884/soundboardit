@@ -5,6 +5,7 @@ import { config } from './config.js';
 export interface SessionUser {
   id: string;
   name: string;
+  picture?: string;
 }
 
 declare module 'express-session' {
@@ -85,6 +86,7 @@ authRouter.get('/callback', async (req, res, next) => {
     const user: SessionUser = {
       id: info.sub,
       name: String(info.nickname ?? info.name ?? info.sub),
+      ...(typeof info.picture === 'string' && info.picture ? { picture: info.picture } : {}),
     };
 
     // New session id after login (prevents session fixation).

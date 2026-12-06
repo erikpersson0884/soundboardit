@@ -34,7 +34,8 @@ Node 20.11+ is required.
 
 `/auth/login` -> redirect to Gamma (`openid profile` scopes, state, PKCE when Gamma advertises it)
 -> Gamma redirects to `/auth/callback?code=...` -> server exchanges the code for a token, reads the
-userinfo endpoint, and stores `{ id: sub, name: nickname }` in an httpOnly session cookie.
+userinfo endpoint, and stores the user's ID, name and available profile picture URL in the session.
+Existing users need to sign out and back in to load their profile picture.
 The browser never sees the client secret or tokens. Denied logins land on `/?login=denied`.
 
 ## API
